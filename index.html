@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>TDJ - News Collection</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+		<style>
+			/* Reset and Base Styles */
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+
+			body {
+				font-family: "Inter", system-ui, -apple-system, sans-serif;
+				line-height: 1.6;
+				color: #1f2937;
+				background-color: #f8fafc;
+			}
+
+			.container {
+				max-width: 1200px;
+				margin: 0 auto;
+				padding: 0 1.5rem;
+			}
+
+			/* Header */
+			.header {
+				background: rgba(255, 255, 255, 0.95);
+				backdrop-filter: blur(10px);
+				border-bottom: 1px solid #e5e7eb;
+				position: sticky;
+				top: 0;
+				z-index: 100;
+				transition: all 0.3s ease;
+			}
+
+			.header-content {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 1rem 0;
+			}
+
+			.logo h1 {
+				font-size: 2rem;
+				font-weight: 700;
+				color: #2563eb;
+				margin-bottom: -0.25rem;
+			}
+
+			.logo span {
+				font-size: 0.875rem;
+				color: #6b7280;
+				font-weight: 500;
+			}
+
+			.nav {
+				display: flex;
+				gap: 2rem;
+			}
+
+			.nav-link {
+				text-decoration: none;
+				color: #4b5563;
+				font-weight: 500;
+				padding: 0.5rem 1rem;
+				border-radius: 0.5rem;
+				transition: all 0.3s ease;
+			}
+
+			.nav-link:hover,
+			.nav-link.active {
+				color: #2563eb;
+				background-color: #eff6ff;
+			}
+
+			.search-container {
+				display: flex;
+				align-items: center;
+				background: #f9fafb;
+				border-radius: 0.5rem;
+				padding: 0.5rem;
+				border: 1px solid #e5e7eb;
+				transition: all 0.3s ease;
+			}
+
+			.search-container:focus-within {
+				border-color: #2563eb;
+				box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+			}
+
+			.search-input {
+				border: none;
+				background: transparent;
+				padding: 0.25rem 0.5rem;
+				font-size: 0.875rem;
+				width: 250px;
+				outline: none;
+			}
+
+			.search-btn {
+				background: none;
+				border: none;
+				cursor: pointer;
+				padding: 0.25rem;
+				border-radius: 0.25rem;
+				transition: background-color 0.3s ease;
+			}
+
+			.search-btn:hover {
+				background-color: #e5e7eb;
+			}
+
+			/* Filters Section */
+			.filters-section {
+				padding: 2rem 0;
+				background: #f1f5f9;
+			}
+
+			.filters-container {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 1.5rem;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.filter-group {
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
+			}
+
+			.filter-group label {
+				font-weight: 500;
+				color: #374151;
+				font-size: 0.875rem;
+			}
+
+			.filter-group select {
+				padding: 0.5rem 1rem;
+				border: 1px solid #d1d5db;
+				border-radius: 0.5rem;
+				background: white;
+				font-size: 0.875rem;
+				cursor: pointer;
+				transition: border-color 0.3s ease;
+			}
+
+			.filter-group select:focus {
+				outline: none;
+				border-color: #2563eb;
+				box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+			}
+
+			.filter-reset {
+				padding: 0.5rem 1rem;
+				background: #ef4444;
+				color: white;
+				border: none;
+				border-radius: 0.5rem;
+				font-size: 0.875rem;
+				font-weight: 500;
+				cursor: pointer;
+				transition: background-color 0.3s ease;
+			}
+
+			.filter-reset:hover {
+				background: #dc2626;
+			}
+
+			/* News Section */
+			.news-section {
+				padding: 4rem 0;
+			}
+
+			.section-header {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				margin-bottom: 2rem;
+			}
+
+			.section-header h3 {
+				font-size: 1.875rem;
+				font-weight: 600;
+				color: #1f2937;
+			}
+
+			.view-toggle {
+				display: flex;
+				background: #f3f4f6;
+				border-radius: 0.5rem;
+				padding: 0.25rem;
+			}
+
+			.toggle-btn {
+				padding: 0.5rem 1rem;
+				background: transparent;
+				border: none;
+				border-radius: 0.25rem;
+				font-weight: 500;
+				cursor: pointer;
+				transition: all 0.3s ease;
+			}
+
+			.toggle-btn.active {
+				background: white;
+				color: #2563eb;
+				box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+			}
+
+			.news-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+				gap: 2rem;
+				margin-bottom: 3rem;
+			}
+
+			.news-grid.list-view {
+				grid-template-columns: 1fr;
+			}
+
+			.news-card {
+				background: white;
+				border-radius: 1rem;
+				overflow: hidden;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+				transition: all 0.3s ease;
+				cursor: pointer;
+			}
+
+			.news-card:hover {
+				transform: translateY(-4px);
+				box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+			}
+
+			.news-card.list-view {
+				display: flex;
+				align-items: center;
+			}
+
+			.news-card.list-view .news-image {
+				width: 200px;
+				height: 120px;
+				flex-shrink: 0;
+			}
+
+			.news-image {
+				width: 100%;
+				height: 200px;
+				background: linear-gradient(45deg, #f3f4f6, #e5e7eb);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: #9ca3af;
+				font-size: 0.875rem;
+				overflow: hidden;
+			}
+
+			.news-image img {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+			}
+
+			.news-content {
+				padding: 1.5rem;
+			}
+
+			.news-meta {
+				display: flex;
+				align-items: center;
+				gap: 1rem;
+				margin-bottom: 0.75rem;
+				font-size: 0.75rem;
+				color: #6b7280;
+			}
+
+			.category-tag {
+				background: #eff6ff;
+				color: #2563eb;
+				padding: 0.25rem 0.5rem;
+				border-radius: 0.375rem;
+				font-weight: 500;
+			}
+
+			.news-title {
+				font-size: 1.125rem;
+				font-weight: 600;
+				line-height: 1.5;
+				margin-bottom: 0.5rem;
+				color: #1f2937;
+			}
+
+			.news-excerpt {
+				color: #6b7280;
+				font-size: 0.875rem;
+				line-height: 1.6;
+				margin-bottom: 1rem;
+			}
+
+			.news-footer {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				font-size: 0.75rem;
+				color: #9ca3af;
+			}
+
+			.source {
+				font-weight: 500;
+				color: #374151;
+			}
+
+			.load-more-container {
+				text-align: center;
+			}
+
+			.load-more-btn {
+				padding: 0.75rem 2rem;
+				background: #2563eb;
+				color: white;
+				border: none;
+				border-radius: 0.5rem;
+				font-weight: 500;
+				cursor: pointer;
+				transition: background-color 0.3s ease;
+			}
+
+			.load-more-btn:hover {
+				background: #1d4ed8;
+			}
+
+			/* Footer */
+			.footer {
+				background: #1f2937;
+				color: #e5e7eb;
+				padding: 3rem 0 1rem;
+			}
+
+			.footer-content {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+				gap: 2rem;
+				margin-bottom: 2rem;
+			}
+
+			.footer-section h4 {
+				color: white;
+				margin-bottom: 1rem;
+				font-weight: 600;
+			}
+
+			.footer-section ul {
+				list-style: none;
+			}
+
+			.footer-section ul li {
+				padding: 0.25rem 0;
+				color: #9ca3af;
+			}
+
+			.footer-bottom {
+				border-top: 1px solid #374151;
+				padding-top: 2rem;
+				text-align: center;
+				color: #9ca3af;
+			}
+
+			/* Responsive Design */
+			@media (max-width: 768px) {
+				.container {
+					padding: 0 1rem;
+				}
+
+				.header-content {
+					flex-direction: column;
+					gap: 1rem;
+					padding: 0.75rem 0;
+				}
+
+				.logo h1 {
+					font-size: 1.75rem;
+				}
+
+				.logo span {
+					font-size: 0.8rem;
+				}
+
+				.nav {
+					gap: 1rem;
+					flex-wrap: wrap;
+					justify-content: center;
+				}
+
+				.nav-link {
+					padding: 0.4rem 0.8rem;
+					font-size: 0.875rem;
+				}
+
+				.search-input {
+					width: 200px;
+					font-size: 0.875rem;
+				}
+
+				.hero h2 {
+					font-size: 2rem;
+					margin-bottom: 0.75rem;
+				}
+
+				.hero p {
+					font-size: 1.125rem;
+					margin-bottom: 2rem;
+				}
+
+				.hero {
+					padding: 2rem 0;
+				}
+
+				.stats-grid {
+					grid-template-columns: repeat(2, 1fr);
+					gap: 1rem;
+				}
+
+				.stat-card {
+					padding: 1.5rem 1rem;
+				}
+
+				.stat-number {
+					font-size: 2rem;
+				}
+
+				.analytics-section {
+					padding: 3rem 0;
+				}
+
+				.analytics-section h3 {
+					font-size: 1.75rem;
+					margin-bottom: 2rem;
+				}
+
+				.charts-grid {
+					grid-template-columns: 1fr;
+					gap: 1.5rem;
+				}
+
+				.chart-container {
+					padding: 1.25rem;
+				}
+
+				.chart-container h4 {
+					font-size: 1rem;
+					margin-bottom: 0.75rem;
+				}
+
+				.filters-container {
+					flex-direction: column;
+					align-items: stretch;
+					gap: 1rem;
+				}
+
+				.filter-group {
+					justify-content: space-between;
+					flex-direction: row;
+					align-items: center;
+				}
+
+				.filter-group select {
+					flex: 1;
+					margin-left: 1rem;
+					max-width: 200px;
+				}
+
+				.filter-reset {
+					align-self: center;
+					width: 100%;
+					max-width: 200px;
+				}
+
+				.section-header {
+					flex-direction: column;
+					gap: 1rem;
+					align-items: stretch;
+					text-align: center;
+				}
+
+				.section-header h3 {
+					font-size: 1.5rem;
+				}
+
+				.news-grid {
+					grid-template-columns: 1fr;
+					gap: 1rem;
+				}
+
+				.news-card.list-view {
+					flex-direction: column;
+				}
+
+				.news-card.list-view .news-image {
+					width: 100%;
+					height: 150px;
+				}
+
+				.news-title {
+					font-size: 1rem;
+					line-height: 1.4;
+				}
+
+				.news-excerpt {
+					font-size: 0.8rem;
+					line-height: 1.5;
+				}
+
+				.news-meta {
+					flex-wrap: wrap;
+					gap: 0.5rem;
+				}
+
+				.footer-content {
+					grid-template-columns: 1fr;
+					gap: 1.5rem;
+					text-align: center;
+				}
+
+				.footer {
+					padding: 2rem 0 1rem;
+				}
+			}
+
+			@media (max-width: 480px) {
+				.container {
+					padding: 0 0.75rem;
+				}
+
+				.header-content {
+					padding: 0.5rem 0;
+				}
+
+				.logo h1 {
+					font-size: 1.5rem;
+				}
+
+				.nav {
+					gap: 0.5rem;
+				}
+
+				.nav-link {
+					padding: 0.3rem 0.6rem;
+					font-size: 0.8rem;
+				}
+
+				.search-container {
+					width: 100%;
+					max-width: 280px;
+				}
+
+				.search-input {
+					width: 100%;
+					min-width: 0;
+				}
+
+				.hero {
+					padding: 1.5rem 0;
+				}
+
+				.hero h2 {
+					font-size: 1.75rem;
+				}
+
+				.hero p {
+					font-size: 1rem;
+					margin-bottom: 1.5rem;
+				}
+
+				.stats-grid {
+					grid-template-columns: 1fr;
+					gap: 0.75rem;
+				}
+
+				.stat-card {
+					padding: 1.5rem;
+					padding: 1.25rem 1rem;
+				}
+
+				.stat-number {
+					font-size: 1.75rem;
+				}
+
+				.stat-label {
+					font-size: 0.875rem;
+				}
+
+				.analytics-section {
+					padding: 2rem 0;
+				}
+
+				.analytics-section h3 {
+					font-size: 1.5rem;
+					margin-bottom: 1.5rem;
+				}
+
+				.charts-grid {
+					gap: 1rem;
+				}
+
+				.chart-container {
+					padding: 1rem;
+				}
+
+				.filters-section {
+					padding: 1.5rem 0;
+				}
+
+				.filter-group {
+					flex-direction: column;
+					align-items: stretch;
+					gap: 0.5rem;
+				}
+
+				.filter-group label {
+					text-align: left;
+					font-weight: 600;
+				}
+
+				.filter-group select {
+					margin-left: 0;
+					max-width: none;
+				}
+
+				.filter-reset {
+					margin-top: 0.5rem;
+					max-width: none;
+				}
+
+				.news-section {
+					padding: 2rem 0;
+				}
+
+				.section-header h3 {
+					font-size: 1.25rem;
+				}
+
+				.view-toggle {
+					width: 100%;
+					max-width: 200px;
+					margin: 0 auto;
+				}
+
+				.news-content {
+					padding: 1rem;
+					padding: 0.875rem;
+				}
+
+				.news-title {
+					font-size: 0.95rem;
+					margin-bottom: 0.4rem;
+				}
+
+				.news-excerpt {
+					font-size: 0.75rem;
+					margin-bottom: 0.75rem;
+				}
+
+				.category-tag {
+					font-size: 0.65rem;
+					padding: 0.2rem 0.4rem;
+				}
+
+				.news-meta {
+					font-size: 0.65rem;
+					margin-bottom: 0.5rem;
+				}
+
+				.news-footer {
+					font-size: 0.65rem;
+				}
+
+				.load-more-btn {
+					padding: 0.6rem 1.5rem;
+					font-size: 0.875rem;
+					width: 100%;
+					max-width: 250px;
+				}
+			}
+
+			/* Extra small devices */
+			@media (max-width: 360px) {
+				.container {
+					padding: 0 0.5rem;
+				}
+
+				.hero h2 {
+					font-size: 1.5rem;
+				}
+
+				.hero p {
+					font-size: 0.9rem;
+				}
+
+				.stat-number {
+					font-size: 1.5rem;
+				}
+
+				.news-content {
+					padding: 0.75rem;
+				}
+
+				.news-title {
+					font-size: 0.9rem;
+				}
+			}
+
+			/* Large screens optimization */
+			@media (min-width: 1200px) {
+				.container {
+					max-width: 1400px;
+				}
+
+				.charts-grid {
+					grid-template-columns: repeat(4, 1fr);
+				}
+
+				.news-grid {
+					grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+				}
+
+				.stats-grid {
+					grid-template-columns: repeat(4, 1fr);
+					max-width: 800px;
+					margin: 2rem auto 0;
+				}
+			}
+
+			/* Tablet landscape */
+			@media (min-width: 769px) and (max-width: 1024px) {
+				.charts-grid {
+					grid-template-columns: repeat(2, 1fr);
+				}
+
+				.news-grid {
+					grid-template-columns: repeat(2, 1fr);
+				}
+
+				.stats-grid {
+					grid-template-columns: repeat(4, 1fr);
+				}
+			}
+
+			/* Touch device optimizations */
+			@media (hover: none) and (pointer: coarse) {
+				.news-card:hover {
+					transform: none;
+					box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+				}
+
+				.stat-card:hover {
+					transform: none;
+				}
+
+				.chart-container:hover {
+					transform: none;
+					box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+				}
+
+				.nav-link:hover {
+					background-color: transparent;
+				}
+
+				.toggle-btn {
+					min-height: 44px;
+				}
+
+				.filter-group select {
+					min-height: 44px;
+				}
+
+				.search-input {
+					min-height: 44px;
+				}
+
+				.load-more-btn {
+					min-height: 44px;
+				}
+			}
+
+			/* Loading Animation */
+			@keyframes shimmer {
+				0% {
+					background-position: -468px 0;
+				}
+				100% {
+					background-position: 468px 0;
+				}
+			}
+
+			.loading {
+				animation: shimmer 1.5s ease-in-out infinite;
+				background: linear-gradient(to right, #f6f7f8 8%, #edeef1 18%, #f6f7f8 33%);
+				background-size: 800px 104px;
+			}
+		</style>
+	</head>
+	<body>
+		<!-- Header -->
+		<header class="header">
+			<div class="container">
+				<div class="header-content">
+					<div class="logo">
+						<h1>TDJ</h1>
+					</div>
+					<nav class="nav">
+						<a href="#news" class="nav-link">News</a>
+						<a href="#categories" class="nav-link">Categories</a>
+						<a href="#contact" class="nav-link">Contact</a>
+					</nav>
+					<div class="search-container">
+						<input type="text" id="searchInput" placeholder="Search news..." class="search-input" />
+						<button class="search-btn">🔍</button>
+					</div>
+				</div>
+			</div>
+		</header>
+
+		<!-- Filters -->
+		<section class="filters-section">
+			<div class="container">
+				<div class="filters-container">
+					<div class="filter-group">
+						<label>Category:</label>
+						<select id="categoryFilter">
+							<option value="">All Categories</option>
+							<option value="technology">Technology</option>
+							<option value="politics">Politics</option>
+							<option value="business">Business</option>
+							<option value="sports">Sports</option>
+							<option value="health">Health</option>
+							<option value="science">Science</option>
+						</select>
+					</div>
+					<div class="filter-group">
+						<label>Time:</label>
+						<select id="timeFilter">
+							<option value="">All Time</option>
+							<option value="today">Today</option>
+							<option value="week">This Week</option>
+							<option value="month">This Month</option>
+						</select>
+					</div>
+					<div class="filter-group">
+						<label>Source:</label>
+						<select id="sourceFilter">
+							<option value="">All Sources</option>
+							<option value="reuters">Reuters</option>
+							<option value="bbc">BBC</option>
+							<option value="cnn">CNN</option>
+							<option value="techcrunch">TechCrunch</option>
+						</select>
+					</div>
+					<button class="filter-reset" id="resetFilters">Reset Filters</button>
+				</div>
+			</div>
+		</section>
+
+		<!-- News Grid -->
+		<section class="news-section">
+			<div class="container">
+				<div class="section-header">
+					<h3>Latest News</h3>
+					<div class="view-toggle">
+						<button class="toggle-btn active" data-view="grid">Grid</button>
+						<button class="toggle-btn" data-view="list">List</button>
+					</div>
+				</div>
+				<div class="news-grid" id="newsGrid">
+					<!-- News articles will be dynamically loaded here -->
+				</div>
+				<div class="load-more-container">
+					<button class="load-more-btn" id="loadMoreBtn">Load More Articles</button>
+				</div>
+			</div>
+		</section>
+
+		<!-- Footer -->
+		<footer class="footer">
+			<div class="container">
+				<div class="footer-content">
+					<div class="footer-section">
+						<h4>TDJ</h4>
+						<p>Advanced news collection and visualization platform</p>
+					</div>
+					<div class="footer-section">
+						<h4>Features</h4>
+						<ul>
+							<li>Multi-source Aggregation</li>
+							<li>Advanced Filtering</li>
+							<li>Data Visualization</li>
+						</ul>
+					</div>
+					<div class="footer-section">
+						<h4>Contact</h4>
+						<p>Email: info@tdj-news.com</p>
+						<p>Phone: +1 (555) 123-4567</p>
+					</div>
+				</div>
+				<div class="footer-bottom">
+					<p>&copy; 2025 TDJ. All rights reserved.</p>
+				</div>
+			</div>
+		</footer>
+
+		<script>
+			// Mock news data
+			const mockNewsData = [
+				{
+					id: 1,
+					title: "Breakthrough in Quantum Computing Achieved by Tech Giants",
+					excerpt:
+						"Major technology companies announce significant progress in quantum computing capabilities, potentially revolutionizing computational power.",
+					category: "technology",
+					source: "TechCrunch",
+					time: "2 hours ago",
+					image: "https://images.pexels.com/photos/2599244/pexels-photo-2599244.jpeg?auto=compress&cs=tinysrgb&w=400",
+				},
+				{
+					id: 2,
+					title: "Global Climate Summit Reaches Historic Agreement",
+					excerpt:
+						"World leaders unite on ambitious climate targets, setting new standards for carbon emission reductions and sustainable energy.",
+					category: "politics",
+					source: "Reuters",
+					time: "4 hours ago",
+					image: "https://images.pexels.com/photos/1146709/pexels-photo-1146709.jpeg?auto=compress&cs=tinysrgb&w=400",
+				},
+				{
+					id: 3,
+					title: "Stock Markets Hit Record Highs Amid Economic Recovery",
+					excerpt:
+						"Major indices surge as economic indicators show strong recovery patterns, boosting investor confidence worldwide.",
+					category: "business",
+					source: "Bloomberg",
+					time: "6 hours ago",
+					image: "https://images.pexels.com/photos/590041/pexels-photo-590041.jpeg?auto=compress&cs=tinysrgb&w=400",
+				},
+				{
+					id: 4,
+					title: "Revolutionary Gene Therapy Shows Promise in Clinical Trials",
+					excerpt:
+						"New gene therapy treatment demonstrates remarkable results in treating previously incurable genetic disorders.",
+					category: "health",
+					source: "Medical News",
+					time: "8 hours ago",
+					image: "https://images.pexels.com/photos/3786215/pexels-photo-3786215.jpeg?auto=compress&cs=tinysrgb&w=400",
+				},
+				{
+					id: 5,
+					title: "Space Exploration Milestone: Mars Mission Launches Successfully",
+					excerpt:
+						"International space agencies collaborate on ambitious Mars exploration mission, marking new era in space science.",
+					category: "science",
+					source: "NASA News",
+					time: "10 hours ago",
+					image: "https://images.pexels.com/photos/586056/pexels-photo-586056.jpeg?auto=compress&cs=tinysrgb&w=400",
+				},
+				{
+					id: 6,
+					title: "Olympic Games Break Viewership Records Globally",
+					excerpt:
+						"International sporting event achieves unprecedented global audience, showcasing athletic excellence and cultural unity.",
+					category: "sports",
+					source: "ESPN",
+					time: "12 hours ago",
+					image: "https://images.pexels.com/photos/2526878/pexels-photo-2526878.jpeg?auto=compress&cs=tinysrgb&w=400",
+				},
+			];
+
+			// Global variables
+			let currentNews = [...mockNewsData];
+			let currentView = "grid";
+			let chartInstances = {};
+
+			// DOM elements
+			const newsGrid = document.getElementById("newsGrid");
+			const searchInput = document.getElementById("searchInput");
+			const categoryFilter = document.getElementById("categoryFilter");
+			const timeFilter = document.getElementById("timeFilter");
+			const sourceFilter = document.getElementById("sourceFilter");
+			const resetFiltersBtn = document.getElementById("resetFilters");
+			const loadMoreBtn = document.getElementById("loadMoreBtn");
+			const viewToggleBtns = document.querySelectorAll(".toggle-btn");
+
+			// Initialize the application
+			document.addEventListener("DOMContentLoaded", function () {
+				initializeApp();
+			});
+
+			function initializeApp() {
+				renderNews();
+				setupEventListeners();
+			}
+
+			// Event listeners setup
+			function setupEventListeners() {
+				searchInput.addEventListener("input", handleSearch);
+				categoryFilter.addEventListener("change", handleFilters);
+				timeFilter.addEventListener("change", handleFilters);
+				sourceFilter.addEventListener("change", handleFilters);
+				resetFiltersBtn.addEventListener("click", resetFilters);
+				loadMoreBtn.addEventListener("click", loadMoreNews);
+
+				viewToggleBtns.forEach((btn) => {
+					btn.addEventListener("click", () => {
+						const view = btn.dataset.view;
+						setView(view);
+					});
+				});
+
+				// Navigation smooth scrolling
+				document.querySelectorAll(".nav-link").forEach((link) => {
+					link.addEventListener("click", function (e) {
+						e.preventDefault();
+						const targetId = this.getAttribute("href").substring(1);
+						const targetElement =
+							document.getElementById(targetId) || document.querySelector(`.${targetId}-section`);
+						if (targetElement) {
+							targetElement.scrollIntoView({ behavior: "smooth" });
+						}
+					});
+				});
+			}
+
+			// Render news articles
+			function renderNews() {
+				newsGrid.innerHTML = "";
+
+				currentNews.forEach((article) => {
+					const newsCard = createNewsCard(article);
+					newsGrid.appendChild(newsCard);
+				});
+
+				// Add loading effect for empty state
+				if (currentNews.length === 0) {
+					newsGrid.innerHTML = '<div class="no-results">No articles found matching your criteria.</div>';
+				}
+			}
+
+			// Create individual news card
+			function createNewsCard(article) {
+				const card = document.createElement("div");
+				card.className = `news-card ${currentView === "list" ? "list-view" : ""}`;
+
+				card.innerHTML = `
+                <div class="news-image">
+                    <img src="${article.image}" alt="${article.title}" loading="lazy">
+                </div>
+                <div class="news-content">
+                    <div class="news-meta">
+                        <span class="category-tag">${article.category.toUpperCase()}</span>
+                        <span class="source">${article.source}</span>
+                        <span class="time">${article.time}</span>
+                    </div>
+                    <h3 class="news-title">${article.title}</h3>
+                    <p class="news-excerpt">${article.excerpt}</p>
+                    <div class="news-footer">
+                        <span class="source">${article.source}</span>
+                        <span class="time">${article.time}</span>
+                    </div>
+                </div>
+            `;
+
+				card.addEventListener("click", () => {
+					// Simulate article click
+					console.log("Article clicked:", article.title);
+				});
+
+				return card;
+			}
+
+			// Search functionality
+			function handleSearch() {
+				const searchTerm = searchInput.value.toLowerCase().trim();
+
+				if (searchTerm === "") {
+					currentNews = [...mockNewsData];
+				} else {
+					currentNews = mockNewsData.filter(
+						(article) =>
+							article.title.toLowerCase().includes(searchTerm) ||
+							article.excerpt.toLowerCase().includes(searchTerm) ||
+							article.category.toLowerCase().includes(searchTerm)
+					);
+				}
+
+				renderNews();
+			}
+
+			// Filter functionality
+			function handleFilters() {
+				let filteredNews = [...mockNewsData];
+
+				// Apply category filter
+				const categoryValue = categoryFilter.value;
+				if (categoryValue) {
+					filteredNews = filteredNews.filter((article) => article.category === categoryValue);
+				}
+
+				// Apply source filter
+				const sourceValue = sourceFilter.value;
+				if (sourceValue) {
+					filteredNews = filteredNews.filter((article) =>
+						article.source.toLowerCase().includes(sourceValue.toLowerCase())
+					);
+				}
+
+				// Apply search if exists
+				const searchTerm = searchInput.value.toLowerCase().trim();
+				if (searchTerm) {
+					filteredNews = filteredNews.filter(
+						(article) =>
+							article.title.toLowerCase().includes(searchTerm) ||
+							article.excerpt.toLowerCase().includes(searchTerm)
+					);
+				}
+
+				currentNews = filteredNews;
+				renderNews();
+			}
+
+			// Reset all filters
+			function resetFilters() {
+				searchInput.value = "";
+				categoryFilter.value = "";
+				timeFilter.value = "";
+				sourceFilter.value = "";
+				currentNews = [...mockNewsData];
+				renderNews();
+			}
+
+			// Load more news (simulate)
+			function loadMoreNews() {
+				const additionalNews = [
+					{
+						id: 7,
+						title: "Artificial Intelligence Breakthrough in Medical Diagnosis",
+						excerpt:
+							"AI systems now demonstrate unprecedented accuracy in early disease detection and medical imaging analysis.",
+						category: "technology",
+						source: "AI Weekly",
+						time: "1 day ago",
+						image: "https://images.pexels.com/photos/3808904/pexels-photo-3808904.jpeg?auto=compress&cs=tinysrgb&w=400",
+					},
+					{
+						id: 8,
+						title: "Renewable Energy Adoption Reaches New Global Milestone",
+						excerpt:
+							"Solar and wind power installations exceed coal capacity for the first time in renewable energy history.",
+						category: "science",
+						source: "Green Energy Today",
+						time: "1 day ago",
+						image: "https://images.pexels.com/photos/433308/pexels-photo-433308.jpeg?auto=compress&cs=tinysrgb&w=400",
+					},
+				];
+
+				currentNews.push(...additionalNews);
+				renderNews();
+			}
+
+			// View toggle functionality
+			function setView(view) {
+				currentView = view;
+
+				viewToggleBtns.forEach((btn) => {
+					btn.classList.toggle("active", btn.dataset.view === view);
+				});
+
+				newsGrid.className = `news-grid ${view === "list" ? "list-view" : ""}`;
+				renderNews();
+			}
+
+			// Smooth scrolling for navigation
+			function smoothScroll(targetId) {
+				const targetElement = document.getElementById(targetId);
+				if (targetElement) {
+					targetElement.scrollIntoView({
+						behavior: "smooth",
+						block: "start",
+					});
+				}
+			}
+
+			// Add loading states and error handling
+			function showLoading() {
+				newsGrid.innerHTML = '<div class="loading-state">Loading articles...</div>';
+			}
+
+			function hideLoading() {
+				const loadingState = document.querySelector(".loading-state");
+				if (loadingState) {
+					loadingState.remove();
+				}
+			}
+
+			// Responsive chart updates
+			window.addEventListener("resize", () => {
+				Object.values(chartInstances).forEach((chart) => {
+					chart.resize();
+				});
+			});
+		</script>
+	</body>
+</html>
